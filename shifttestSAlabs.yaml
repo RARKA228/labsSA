@@ -1,0 +1,105 @@
+openapi: '3.0.3'
+info:
+  title: Time Tracker API Title
+  version: '1.0'
+  description: API для управлениея временем выполненя задач
+servers:
+  - url: https://api-test-sa.free.beeceptor.com
+paths:
+#пункт a: Внесение информации
+  /task/{taskId}/logs:
+    post:
+      summary: Внести время, потраченное на задачу
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 20
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: integer
+                minutesSpent:
+                  type: integer
+            example:
+              userId: 1
+              minutesSpent: 50
+      responses:
+        '201':
+          description: Задача внесена
+#пункт b и c : Просмотр затраченного времени одним или всеми пользователями
+  /tasks/{taskId}/statistics:
+    get:
+      summary: Просмотр времени по задаче (индивидуально или суммарно)
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 20
+        - name: userId
+          in: query
+          description: Если Id указан, вернет время только этого пользователя. Иначе — всех.
+          required: false
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Данные получены
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  allMinutes:
+                    type: integer
+              example:
+                allMinutes: 50
+#пункт e: Возможность внесения информации о времени выделенном под задачу.
+  /tasks/{taskId}/estimate:
+    put:
+      summary: Установить плановое время на задачу для всех
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 21
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                setMinutes:
+                  type: integer
+            example:
+              setMinutes: 300
+      responses:
+        '200':
+          description: Время обновлено
+  #пункт d: Удаление записи
+  /logs/{logId}:
+    delete:
+      summary: Удалить информацию o работе пользователя
+      parameters:
+        - name: logId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 200
+      responses:
+        '204':
+          description: Запись удалена
